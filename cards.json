@@ -1,1 +1,26 @@
-
+{
+  "fortinet": {
+    "name": "Prénom Nom",
+    "title": "Network Security Engineer",
+    "company": "Fortinet",
+    "photo": "",
+    "phone": "+21620000000",
+    "email": "prenom.nom@example.com",
+    "whatsapp": "21620000000",
+    "website": "https://www.fortinet.com",
+    "linkedin": "https://www.linkedin.com/in/your-profile",
+    "address": "Hammamet, Tunisie"
+  },
+  "kacem": {
+    "name": "Kacem Ch",
+    "title": "Votre fonction",
+    "company": "Votre société",
+    "photo": "",
+    "phone": "+21620000000",
+    "email": "you@example.com",
+    "whatsapp": "21620000000",
+    "website": "https://github.com/kacemch",
+    "linkedin": "",
+    "address": "Hammamet, Tunisie"
+  }
+}
