@@ -1,1 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Business Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9eef0; --card:#ffffff; --ink:#14232b; --muted:#5d6f78;
+    --accent:#0e5a63; --accent-ink:#ffffff; --line:#d8e1e4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0d1518; --card:#162227; --ink:#e8f0f2; --muted:#93a8b0; --accent:#4cc3cf; --accent-ink:#06262b; --line:#243438; }
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; min-height:100vh; display:flex; justify-content:center; align-items:flex-start;
+    background:var(--bg); color:var(--ink);
+    font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+    padding:24px 16px;
+  }
+  .card{
+    width:100%; max-width:400px; background:var(--card); border-radius:20px;
+    overflow:hidden; box-shadow:0 12px 40px rgba(20,35,43,.12);
+  }
+  .banner{ height:110px; background:var(--accent); }
+  .head{ padding:0 24px 8px; margin-top:-56px; text-align:center; }
+  .photo{
+    width:112px; height:112px; border-radius:50%; object-fit:cover;
+    border:4px solid var(--card); background:var(--line);
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:36px; font-weight:800; color:var(--accent);
+  }
+  h1{ margin:12px 0 2px; font-size:24px; font-weight:800; letter-spacing:-.01em; }
+  .title{ margin:0; color:var(--muted); font-size:15px; }
+  .company{ margin:2px 0 0; font-weight:600; font-size:15px; }
+  .actions{ padding:16px 24px 8px; display:grid; gap:10px; }
+  .row{
+    display:flex; align-items:center; gap:14px; padding:13px 16px;
+    border:1px solid var(--line); border-radius:12px; text-decoration:none;
+    color:var(--ink); font-size:15px; font-weight:600;
+  }
+  .row span.sub{ display:block; font-weight:400; color:var(--muted); font-size:13px; }
+  .row:hover,.row:focus-visible{ border-color:var(--accent); outline:none; }
+  .ico{ font-size:20px; width:24px; text-align:center; }
+  .save{
+    margin:8px 24px 28px; padding:15px; width:calc(100% - 48px); border:0; cursor:pointer;
+    border-radius:12px; background:var(--accent); color:var(--accent-ink);
+    font:800 16px 'Manrope',system-ui,sans-serif;
+  }
+  .save:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; }
+  .state{ padding:48px 24px; text-align:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <div class="state" id="state">Chargement de la carte...</div>
+</main>
 
+<script>
+(function(){
+  var card = document.getElementById('card');
+  var id = (new URLSearchParams(location.search).get('id') || '').toLowerCase().trim();
+
+  function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+  function initials(name){
+    return name.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase();}).join('');
+  }
+
+  function vcard(p){
+    var parts = p.name.trim().split(/\s+/);
+    var last = parts.length > 1 ? parts.pop() : '';
+    var first = parts.join(' ');
+    var lines = ['BEGIN:VCARD','VERSION:3.0',
+      'N:' + last + ';' + first + ';;;',
+      'FN:' + p.name,
+      p.company ? 'ORG:' + p.company : '',
+      p.title ? 'TITLE:' + p.title : '',
+      p.phone ? 'TEL;TYPE=CELL:' + p.phone : '',
+      p.email ? 'EMAIL:' + p.email : '',
+      p.website ? 'URL:' + p.website : '',
+      p.address ? 'ADR;TYPE=WORK:;;' + p.address + ';;;;' : '',
+      'END:VCARD'];
+    return lines.filter(Boolean).join('\r\n');
+  }
+
+  function row(href, icon, label, sub){
+    return '<a class="row" href="'+esc(href)+'" target="_blank" rel="noopener">' +
+      '<span class="ico">'+icon+'</span><div>'+esc(label)+
+      (sub ? '<span class="sub">'+esc(sub)+'</span>' : '') + '</div></a>';
+  }
+
+  function render(p){
+    document.title = p.name + ' – ' + (p.company || 'Carte de visite');
+    var photo = p.photo
+      ? '<img class="photo" src="'+esc(p.photo)+'" alt="'+esc(p.name)+'" onerror="this.outerHTML=\'<div class=photo>'+esc(initials(p.name))+'</div>\'">'
+      : '<div class="photo">'+esc(initials(p.name))+'</div>';
+    var html = '<div class="banner"></div><div class="head">' + photo +
+      '<h1>'+esc(p.name)+'</h1>' +
+      (p.title ? '<p class="title">'+esc(p.title)+'</p>' : '') +
+      (p.company ? '<p class="company">'+esc(p.company)+'</p>' : '') + '</div>' +
+      '<div class="actions">' +
+      (p.phone ? row('tel:'+p.phone, '📞', 'Appeler', p.phone) : '') +
+      (p.email ? row('mailto:'+p.email, '✉️', 'Envoyer un e-mail', p.email) : '') +
+      (p.whatsapp ? row('https://wa.me/'+p.whatsapp, '💬', 'WhatsApp', '') : '') +
+      (p.website ? row(p.website, '🌐', 'Site web', p.website.replace(/^https?:\/\//,'')) : '') +
+      (p.linkedin ? row(p.linkedin, '🔗', 'LinkedIn', '') : '') +
+      (p.address ? row('https://maps.google.com/?q='+encodeURIComponent(p.address), '📍', 'Adresse', p.address) : '') +
+      '</div><button class="save" id="save">👤 Ajouter aux contacts</button>';
+    card.innerHTML = html;
+    document.getElementById('save').addEventListener('click', function(){
+      var blob = new Blob([vcard(p)], {type:'text/vcard;charset=utf-8'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = p.name.replace(/\s+/g,'_') + '.vcf';
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  function fail(msg){ card.innerHTML = '<div class="state">'+msg+'</div>'; }
+
+  if(!id){ fail('Aucune carte sélectionnée. Ajoutez <b>?id=nom</b> à l’adresse.'); return; }
+  fetch('cards.json', {cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
+    .then(function(data){
+      if(data[id]) render(data[id]); else fail('Carte introuvable : « '+esc(id)+' ».');
+    })
+    .catch(function(){ fail('Impossible de charger les cartes.'); });
+})();
+</script>
+</body>
+</html>
