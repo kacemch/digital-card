@@ -1,47 +1,28 @@
-
 {
-  "ftnt": {
-    "name": "KACEM CHAMMALI",
-    "title": "Systems Engineer",
+  "fortinet": {
+    "name": "Prénom Nom",
+    "title": "Network Security Engineer",
     "company": "Fortinet",
-    "photo": "kch.png",
-    "cover": "fortinet-cover.png",
-    "phones": [
-      {
-        "country": "TN",
-        "number": "+21697404908"
-      },
-      {
-        "country": "FR",
-        "number": "+33759370527"
-      }
-    ],
-    "email": "kchammali@fortinet.com",
-    "whatsapp": "+21697404908",
+    "photo": "",
+    "cover": "photos/fortinet-cover.png",
+    "phone": "+21620000000",
+    "email": "prenom.nom@example.com",
+    "whatsapp": "21620000000",
     "website": "https://www.fortinet.com",
-    "linkedin": "https://www.linkedin.com/in/kacemchammali/",
-    "address": "Regus - Tunis Carthage, Tunisie"
+    "linkedin": "https://www.linkedin.com/in/your-profile",
+    "address": "Hammamet, Tunisie"
   },
-  "kch": {
-    "name": "KACEM CHAMMALI",
-    "title": "Network Security Consultant",
-    "company": "Expert Line Technology & Consulting",
-    "photo": "kch.png",
-    "cover": "exlntc.png",
-    "phones": [
-      {
-        "country": "TN",
-        "number": "+21697404908"
-      },
-      {
-        "country": "FR",
-        "number": "+33759370527"
-      }
-    ],
-    "email": "kacemchammali@gmail.com",
-    "whatsapp": "+21697404908",
-    "website": "https://www.fortinet.com",
-    "linkedin": "https://www.linkedin.com/in/kacemchammali/",
-    "address": "Beyond business & coworking, Tunisie"
+  "kacem": {
+    "name": "Kacem Ch",
+    "title": "Votre fonction",
+    "company": "Votre société",
+    "photo": "",
+    "cover": "",
+    "phone": "+21620000000",
+    "email": "you@example.com",
+    "whatsapp": "21620000000",
+    "website": "https://github.com/kacemch",
+    "linkedin": "",
+    "address": "Hammamet, Tunisie"
   }
 }
