@@ -26,6 +26,11 @@
     overflow:hidden; box-shadow:0 12px 40px rgba(20,35,43,.12);
   }
   .banner{ height:110px; background:var(--accent); }
+  .banner.has-cover{
+    height:150px; background-color:#ffffff; background-repeat:no-repeat;
+    background-position:center 26px; background-size:min(72%,300px) auto;
+    border-bottom:1px solid var(--line);
+  }
   .head{ padding:0 24px 8px; margin-top:-56px; text-align:center; }
   .photo{
     width:112px; height:112px; border-radius:50%; object-fit:cover;
@@ -118,7 +123,10 @@
     var photo = p.photo
       ? '<img class="photo" src="'+esc(p.photo)+'" alt="'+esc(p.name)+'" onerror="this.outerHTML=\'<div class=photo>'+esc(initials(p.name))+'</div>\'">'
       : '<div class="photo">'+esc(initials(p.name))+'</div>';
-    var html = '<div class="banner"></div><div class="head">' + photo +
+    var banner = p.cover
+      ? '<div class="banner has-cover" role="img" aria-label="'+esc(p.company||'')+'" style="background-image:url(\''+esc(p.cover)+'\')"></div>'
+      : '<div class="banner"></div>';
+    var html = banner + '<div class="head">' + photo +
       '<h1>'+esc(p.name)+'</h1>' +
       (p.title ? '<p class="title">'+esc(p.title)+'</p>' : '') +
       (p.company ? '<p class="company">'+esc(p.company)+'</p>' : '') + '</div>' +

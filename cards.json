@@ -1,26 +1,28 @@
 {
   "fortinet": {
-    "name": "Kacem CHAMMALI",
-    "title": "Systems Engineer",
+    "name": "Prénom Nom",
+    "title": "Network Security Engineer",
     "company": "Fortinet",
     "photo": "",
-    "phone": "+21697404908",
-    "email": "kchammali@fortinet.com",
-    "whatsapp": "+21697404908",
+    "cover": "photos/fortinet-cover.png",
+    "phone": "+21620000000",
+    "email": "prenom.nom@example.com",
+    "whatsapp": "21620000000",
     "website": "https://www.fortinet.com",
-    "linkedin": "https://www.linkedin.com/in/kacemchammali/",
-    "address": "Regus - Tunis Carthage, Tunisie"
+    "linkedin": "https://www.linkedin.com/in/your-profile",
+    "address": "Hammamet, Tunisie"
   },
   "kacem": {
-    "name": "Kacem CHAMMALI",
-    "title": "Systems Engineer",
-    "company": "Fortinet",
+    "name": "Kacem Ch",
+    "title": "Votre fonction",
+    "company": "Votre société",
     "photo": "",
-    "phone": "+21697404908",
-    "email": "kchammali@fortinet.com",
-    "whatsapp": "+21697404908",
-    "website": "https://www.fortinet.com",
-    "linkedin": "https://www.linkedin.com/in/kacemchammali/",
-    "address": "Regus - Tunis Carthage, Tunisie"
+    "cover": "",
+    "phone": "+21620000000",
+    "email": "you@example.com",
+    "whatsapp": "21620000000",
+    "website": "https://github.com/kacemch",
+    "linkedin": "",
+    "address": "Hammamet, Tunisie"
   }
 }
