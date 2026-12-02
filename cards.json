@@ -1,3 +1,4 @@
+
 {
   "ftnt": {
     "name": "KACEM CHAMMALI",
@@ -5,9 +6,18 @@
     "company": "Fortinet",
     "photo": "kch.png",
     "cover": "fortinet-cover.png",
-    "phone": "+21697404908",
+    "phones": [
+      {
+        "country": "TN",
+        "number": "+21697404908"
+      },
+      {
+        "country": "FR",
+        "number": "+33759370527"
+      }
+    ],
     "email": "kchammali@fortinet.com",
-    "whatsapp": "+216 97404908",
+    "whatsapp": "+21697404908",
     "website": "https://www.fortinet.com",
     "linkedin": "https://www.linkedin.com/in/kacemchammali/",
     "address": "Regus - Tunis Carthage, Tunisie"
@@ -20,13 +30,11 @@
     "cover": "exlntc.png",
     "phones": [
       {
-        "country": "Tunisie",
-        "flag": "🇹🇳",
+        "country": "TN",
         "number": "+21697404908"
       },
       {
-        "country": "France",
-        "flag": "🇫🇷",
+        "country": "FR",
         "number": "+33759370527"
       }
     ],
