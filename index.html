@@ -66,7 +66,31 @@
   .phone-details{ min-width:0; flex:1; }
   .phone-selector{ min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
   .phone-selector label{ color:var(--muted); font-size:12px; font-weight:600; }
-  .phone-selector select{ width:100%; max-width:100%; border:0; outline:0; background:transparent; color:var(--ink); font:700 14px 'Manrope',system-ui,sans-serif; padding:2px 22px 2px 0; cursor:pointer; }
+  .phone-country-picker{ position:relative; width:max-content; max-width:100%; }
+  .phone-country-button{
+    display:flex; align-items:center; gap:8px; border:0; padding:3px 4px 3px 0;
+    background:transparent; color:var(--ink); cursor:pointer;
+    font:700 14px 'Manrope',system-ui,sans-serif;
+  }
+  .phone-country-button:focus-visible,.phone-country-option:focus-visible{
+    outline:2px solid var(--accent); outline-offset:3px; border-radius:6px;
+  }
+  .country-flag{ width:26px; height:18px; display:inline-block; flex:0 0 auto;
+    border-radius:3px; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,.12); }
+  .country-flag svg{ width:100%; height:100%; display:block; }
+  .country-chevron{ width:13px; height:13px; opacity:.65; }
+  .phone-country-menu{
+    display:none; position:absolute; z-index:10; top:calc(100% + 6px); left:0;
+    min-width:150px; padding:5px; background:var(--card); border:1px solid var(--line);
+    border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.16);
+  }
+  .phone-country-menu.open{ display:grid; gap:2px; }
+  .phone-country-option{
+    width:100%; display:flex; align-items:center; gap:9px; padding:9px 10px;
+    border:0; border-radius:7px; background:transparent; color:var(--ink);
+    text-align:left; cursor:pointer; font:600 13px 'Manrope',system-ui,sans-serif;
+  }
+  .phone-country-option:hover,.phone-country-option[aria-pressed="true"]{ background:var(--soft); }
   .phone-number{ color:var(--ink); font-size:14px; font-weight:600; text-decoration:none; overflow-wrap:anywhere; }
   .phone-number:hover{ color:var(--accent); }
   .save{
@@ -138,23 +162,40 @@
       (sub ? '<span class="sub">'+esc(sub)+'</span>' : '') + '</div></a>';
   }
 
+  function flagSvg(country){
+    if (country === 'France' || country === 'FR' || country === 'fr') {
+      return '<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/></svg>';
+    }
+    if (country === 'Tunisie' || country === 'Tunisia' || country === 'TN' || country === 'tn') {
+      return '<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="30" height="20" fill="#E70013"/><circle cx="15" cy="10" r="6.6" fill="#fff"/><circle cx="16.7" cy="10" r="4.6" fill="#E70013"/><path d="M17.9 6.6l.9 2.5 2.6.1-2 1.6.7 2.5-2.2-1.4-2.1 1.5.7-2.5-2-1.6 2.6-.1z" fill="#fff"/></svg>';
+    }
+    return '';
+  }
+
   function phoneBlock(phones){
     if (!phones.length) return '';
     if (phones.length === 1) {
       var only = phones[0];
       return '<a class="row" href="tel:'+esc(only.number)+'">' +
         '<span class="ico phone">'+ICONS.phone+'</span>' +
-        '<span class="phone-flag" role="img" aria-label="'+esc(only.country || 'Téléphone')+'">'+esc(only.flag || '')+'</span>' +
+        '<span class="country-flag" role="img" aria-label="'+esc(only.country || 'Téléphone')+'">'+flagSvg(only.country)+'</span>' +
         '<div class="phone-details">'+esc(only.country || 'Téléphone')+
         '<span class="sub">'+esc(only.number)+'</span></div></a>';
     }
     var options = phones.map(function(ph, i){
-      return '<option value="'+i+'">'+esc(ph.flag || '')+' '+esc(ph.country || 'Téléphone')+'</option>';
+      return '<button type="button" class="phone-country-option" data-phone-index="'+i+'" aria-pressed="'+(i === 0 ? 'true' : 'false')+'">' +
+        '<span class="country-flag" aria-hidden="true">'+flagSvg(ph.country)+'</span>' +
+        '<span>'+esc(ph.country || 'Téléphone')+'</span></button>';
     }).join('');
     return '<div class="row phone-row">' +
       '<span class="ico phone">'+ICONS.phone+'</span>' +
-      '<div class="phone-selector"><label for="phone-country">Téléphone</label>' +
-      '<select id="phone-country" aria-label="Choisir le pays du numéro">'+options+'</select>' +
+      '<div class="phone-selector"><label>Téléphone</label>' +
+      '<div class="phone-country-picker">' +
+      '<button type="button" class="phone-country-button" id="phone-country-button" aria-haspopup="true" aria-expanded="false">' +
+      '<span class="country-flag" id="selected-country-flag">'+flagSvg(phones[0].country)+'</span>' +
+      '<span id="selected-country-name">'+esc(phones[0].country || 'Téléphone')+'</span>' +
+      '<svg class="country-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+      '</button><div class="phone-country-menu" id="phone-country-menu" role="menu">'+options+'</div></div>' +
       '<a class="phone-number" id="selected-phone" href="tel:'+esc(phones[0].number)+'">'+esc(phones[0].number)+'</a>' +
       '</div></div>';
   }
@@ -180,13 +221,33 @@
       (p.address ? row('https://maps.google.com/?q='+encodeURIComponent(p.address), 'pin', 'Adresse', p.address) : '') +
       '</div><button class="save" id="save">'+ICONS.userplus+'Ajouter aux contacts</button>';
     card.innerHTML = html;
-    var phoneSelect = document.getElementById('phone-country');
-    if (phoneSelect) {
-      phoneSelect.addEventListener('change', function(){
-        var selected = getPhones(p)[Number(phoneSelect.value)];
-        var phoneLink = document.getElementById('selected-phone');
-        phoneLink.textContent = selected.number;
-        phoneLink.href = 'tel:' + selected.number;
+    var phoneCountryButton = document.getElementById('phone-country-button');
+    var phoneCountryMenu = document.getElementById('phone-country-menu');
+    if (phoneCountryButton && phoneCountryMenu) {
+      phoneCountryButton.addEventListener('click', function(){
+        var isOpen = phoneCountryMenu.classList.toggle('open');
+        phoneCountryButton.setAttribute('aria-expanded', String(isOpen));
+      });
+      phoneCountryMenu.querySelectorAll('.phone-country-option').forEach(function(option){
+        option.addEventListener('click', function(){
+          var selected = getPhones(p)[Number(option.getAttribute('data-phone-index'))];
+          document.getElementById('selected-country-flag').innerHTML = flagSvg(selected.country);
+          document.getElementById('selected-country-name').textContent = selected.country || 'Téléphone';
+          var phoneLink = document.getElementById('selected-phone');
+          phoneLink.textContent = selected.number;
+          phoneLink.href = 'tel:' + selected.number;
+          phoneCountryMenu.querySelectorAll('.phone-country-option').forEach(function(item){
+            item.setAttribute('aria-pressed', String(item === option));
+          });
+          phoneCountryMenu.classList.remove('open');
+          phoneCountryButton.setAttribute('aria-expanded', 'false');
+        });
+      });
+      document.addEventListener('click', function(event){
+        if (!phoneCountryButton.contains(event.target) && !phoneCountryMenu.contains(event.target)) {
+          phoneCountryMenu.classList.remove('open');
+          phoneCountryButton.setAttribute('aria-expanded', 'false');
+        }
       });
     }
     document.getElementById('save').addEventListener('click', function(){
