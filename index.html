@@ -8,11 +8,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#e9eef0; --card:#ffffff; --ink:#14232b; --muted:#5d6f78;
-    --accent:#0e5a63; --accent-ink:#ffffff; --line:#d8e1e4; --soft:#eaf3f4;
+    --bg:#f2f0f0; --card:#ffffff; --ink:#231f20; --muted:#6b6465;
+    --accent:#da291c; --btn:#da291c; --btn-ink:#ffffff;
+    --line:#e4dede; --soft:#fdecea;
   }
   @media (prefers-color-scheme: dark){
-    :root{ --bg:#0d1518; --card:#162227; --ink:#e8f0f2; --muted:#93a8b0; --accent:#4cc3cf; --accent-ink:#06262b; --line:#243438; --soft:#1d3036; }
+    :root{ --bg:#141112; --card:#231f20; --ink:#f4efef; --muted:#b0a6a7; --accent:#ff5a4d; --btn:#da291c; --btn-ink:#ffffff; --line:#3a3334; --soft:#3a2523; }
   }
   *{ box-sizing:border-box; }
   body{
@@ -25,7 +26,7 @@
     width:100%; max-width:400px; background:var(--card); border-radius:20px;
     overflow:hidden; box-shadow:0 12px 40px rgba(20,35,43,.12);
   }
-  .banner{ height:110px; background:var(--accent); }
+  .banner{ height:110px; background:var(--btn); }
   .banner.has-cover{
     height:150px; background-color:#ffffff; background-repeat:no-repeat;
     background-position:center 26px; background-size:min(72%,300px) auto;
@@ -58,7 +59,7 @@
   .ico.wa{ background:#25d366; color:#fff; }
   .save{
     margin:8px 24px 28px; padding:15px; width:calc(100% - 48px); border:0; cursor:pointer;
-    border-radius:12px; background:var(--accent); color:var(--accent-ink);
+    border-radius:12px; background:var(--btn); color:var(--btn-ink);
     font:800 16px 'Manrope',system-ui,sans-serif;
     display:flex; align-items:center; justify-content:center; gap:10px;
   }
