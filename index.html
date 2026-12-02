@@ -1,274 +1,475 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Digital Business Card</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+
 <style>
-  :root{
-    --bg:#f2f0f0; --card:#ffffff; --ink:#231f20; --muted:#6b6465;
-    --accent:#da291c; --btn:#da291c; --btn-ink:#ffffff;
-    --line:#e4dede; --soft:#fdecea;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#141112; --card:#231f20; --ink:#f4efef; --muted:#b0a6a7; --accent:#ff5a4d; --btn:#da291c; --btn-ink:#ffffff; --line:#3a3334; --soft:#3a2523; }
-  }
-  *{ box-sizing:border-box; }
-  body{
-    margin:0; min-height:100vh; display:flex; justify-content:center; align-items:flex-start;
-    background:var(--bg); color:var(--ink);
-    font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
-    padding:24px 16px;
-  }
-  .card{
-    width:100%; max-width:400px; background:var(--card); border-radius:20px;
-    overflow:hidden; box-shadow:0 12px 40px rgba(20,35,43,.12);
-  }
-  .banner{ height:110px; background:var(--btn); }
-  .banner.has-cover{
-    height:150px; background-color:#ffffff; background-repeat:no-repeat;
-    background-position:center 26px; background-size:min(72%,300px) auto;
-    border-bottom:1px solid var(--line);
-  }
-  .head{ padding:0 24px 8px; margin-top:-56px; text-align:center; }
-  .photo{
-    width:112px; height:112px; border-radius:50%; object-fit:cover;
-    border:4px solid var(--card); background:var(--line);
-    display:inline-flex; align-items:center; justify-content:center;
-    font-size:36px; font-weight:800; color:var(--accent);
-  }
-  h1{ margin:12px 0 2px; font-size:24px; font-weight:800; letter-spacing:-.01em; }
-  .title{ margin:0; color:var(--muted); font-size:15px; }
-  .company{ margin:2px 0 0; font-weight:600; font-size:15px; }
-  .actions{ padding:16px 24px 8px; display:grid; gap:10px; }
-  .row{
-    display:flex; align-items:center; gap:14px; padding:11px 16px;
-    border:1px solid var(--line); border-radius:12px; text-decoration:none;
-    color:var(--ink); font-size:15px; font-weight:600;
-  }
-  .row span.sub{ display:block; font-weight:400; color:var(--muted); font-size:13px; }
-  .row:hover,.row:focus-visible{ border-color:var(--accent); outline:none; }
-  .ico{
-    flex:0 0 42px; width:42px; height:42px; border-radius:50%;
-    background:#231f20; color:#ffffff;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .ico svg{ width:23px; height:23px; }
-  .ico.phone{ background:#1e88e5; }
-  .ico.mail{ background:#da291c; }
-  .ico.whatsapp{ background:#25d366; }
-  .ico.globe{ background:#231f20; }
-  .ico.linkedin{ background:#0a66c2; }
-  .ico.pin{ background:#f4511e; }
-  .phone-flag{ font-size:21px; line-height:1; flex:0 0 auto; }
-  .phone-details{ min-width:0; flex:1; }
-  .phone-selector{ min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
-  .phone-selector label{ color:var(--muted); font-size:12px; font-weight:600; }
-  .phone-country-picker{ position:relative; width:max-content; max-width:100%; }
-  .phone-country-button{
-    display:flex; align-items:center; gap:8px; border:0; padding:3px 4px 3px 0;
-    background:transparent; color:var(--ink); cursor:pointer;
-    font:700 14px 'Manrope',system-ui,sans-serif;
-  }
-  .phone-country-button:focus-visible,.phone-country-option:focus-visible{
-    outline:2px solid var(--accent); outline-offset:3px; border-radius:6px;
-  }
-  .country-flag{ width:26px; height:18px; display:inline-block; flex:0 0 auto;
-    border-radius:3px; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,.12); }
-  .country-flag svg{ width:100%; height:100%; display:block; }
-  .country-chevron{ width:13px; height:13px; opacity:.65; }
-  .phone-country-menu{
-    display:none; position:absolute; z-index:10; top:calc(100% + 6px); left:0;
-    min-width:150px; padding:5px; background:var(--card); border:1px solid var(--line);
-    border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.16);
-  }
-  .phone-country-menu.open{ display:grid; gap:2px; }
-  .phone-country-option{
-    width:100%; display:flex; align-items:center; gap:9px; padding:9px 10px;
-    border:0; border-radius:7px; background:transparent; color:var(--ink);
-    text-align:left; cursor:pointer; font:600 13px 'Manrope',system-ui,sans-serif;
-  }
-  .phone-country-option:hover,.phone-country-option[aria-pressed="true"]{ background:var(--soft); }
-  .phone-number{ color:var(--ink); font-size:14px; font-weight:600; text-decoration:none; overflow-wrap:anywhere; }
-  .phone-number:hover{ color:var(--accent); }
-  .save{
-    margin:8px 24px 28px; padding:15px; width:calc(100% - 48px); border:0; cursor:pointer;
-    border-radius:12px; background:var(--btn); color:var(--btn-ink);
-    font:800 16px 'Manrope',system-ui,sans-serif;
-    display:flex; align-items:center; justify-content:center; gap:10px;
-  }
-  .save svg{ width:20px; height:20px; }
-  .save:focus-visible{ outline:3px solid var(--ink); outline-offset:2px; }
-  .state{ padding:48px 24px; text-align:center; color:var(--muted); }
+:root {
+  --bg: #f2f0f0;
+  --card: #ffffff;
+  --ink: #231f20;
+  --muted: #6b6465;
+  --accent: #da291c;
+  --line: #e4dede;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Manrope', sans-serif;
+  padding: 24px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--card);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(20,35,43,.12);
+}
+
+.banner {
+  height: 110px;
+  background: var(--accent);
+}
+
+.banner.has-cover {
+  height: 150px;
+  background-color: white;
+  background-repeat: no-repeat;
+  background-position: center 26px;
+  background-size: min(72%,300px) auto;
+}
+
+.head {
+  padding: 0 24px 8px;
+  margin-top: -56px;
+  text-align: center;
+}
+
+.photo {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--card);
+  background: var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+h1 {
+  margin: 12px 0 2px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.title {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.company {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.actions {
+  padding: 16px 24px 8px;
+  display: grid;
+  gap: 10px;
+}
+
+/* Phone numbers */
+
+.phone-list {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 4px;
+}
+
+.phone-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.phone-row:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.flag {
+  width: 32px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.12);
+}
+
+/* Other contact links */
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.row:hover {
+  border-color: var(--accent);
+}
+
+.row .sub {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ico {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.mail { background: #da291c; }
+.whatsapp { background: #25d366; }
+.globe { background: #231f20; }
+.linkedin { background: #0a66c2; }
+.pin { background: #f4511e; }
+
+.save {
+  margin: 8px 24px 28px;
+  padding: 15px;
+  width: calc(100% - 48px);
+  border: none;
+  cursor: pointer;
+  border-radius: 12px;
+  background: var(--accent);
+  color: white;
+  font: 800 16px 'Manrope', sans-serif;
+}
+
+.save:hover {
+  opacity: .9;
+}
+
+@media (max-width: 380px) {
+  .phone-row { font-size: 14px; }
+}
 </style>
 </head>
+
 <body>
+
 <main class="card" id="card">
-  <div class="state" id="state">Chargement de la carte...</div>
+  <div style="padding:40px;text-align:center">Loading...</div>
 </main>
+
 <script>
-(function(){
-  var card = document.getElementById('card');
-  var id = (new URLSearchParams(location.search).get('id') || '').toLowerCase().trim();
-  var F = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">';
-  var ICONS = {
-    phone: F+'<path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>',
-    mail: F+'<path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>',
-    whatsapp: F+'<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>',
-    globe: F+'<path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.06 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>',
-    linkedin: F+'<path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg>',
-    pin: F+'<path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>',
-    userplus: F+'<path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>'
-  };
 
-  function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){
-    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+const card = document.getElementById("card");
 
-  function initials(name){
-    return name.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w[0].toUpperCase();}).join('');
+const params = new URLSearchParams(window.location.search);
+const id = (params.get("id") || "").toLowerCase().trim();
+
+function escapeHTML(value) {
+  return String(value || "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+/* Official-style SVG country flags */
+
+function getFlag(country) {
+
+  if (country === "TN") {
+    return `
+    <svg class="flag" viewBox="0 0 60 40"
+         role="img" aria-label="Tunisia">
+      <rect width="60" height="40" fill="#E70013"/>
+      <circle cx="30" cy="20" r="12" fill="white"/>
+      <circle cx="33" cy="20" r="7" fill="#E70013"/>
+      <path d="M34.5 13.5
+               l1.6 4.1 4.4.2
+               -3.4 2.7 1.2 4.2
+               -3.8-2.4 -3.7 2.4
+               1.1-4.2 -3.4-2.7
+               4.4-.2z"
+            fill="#E70013"/>
+    </svg>`;
   }
 
-  function getPhones(p){
-    if (Array.isArray(p.phones) && p.phones.length) return p.phones;
-    return p.phone ? [{number:p.phone, country:'Tunisie', flag:'🇹🇳'}] : [];
+  if (country === "FR") {
+    return `
+    <svg class="flag" viewBox="0 0 60 40"
+         role="img" aria-label="France">
+      <rect width="20" height="40" fill="#0055A4"/>
+      <rect x="20" width="20" height="40" fill="#FFFFFF"/>
+      <rect x="40" width="20" height="40" fill="#EF4135"/>
+    </svg>`;
   }
 
-  function vcard(p){
-    var parts = p.name.trim().split(/\s+/);
-    var last = parts.length > 1 ? parts.pop() : '';
-    var first = parts.join(' ');
-    var phoneLines = getPhones(p).map(function(ph){
-      return 'TEL;TYPE=CELL:' + ph.number;
-    });
-    var lines = ['BEGIN:VCARD','VERSION:3.0',
-      'N:' + last + ';' + first + ';;;',
-      'FN:' + p.name,
-      p.company ? 'ORG:' + p.company : '',
-      p.title ? 'TITLE:' + p.title : ''
-    ].concat(phoneLines, [
-      p.email ? 'EMAIL:' + p.email : '',
-      p.website ? 'URL:' + p.website : '',
-      p.address ? 'ADR;TYPE=WORK:;;' + p.address + ';;;;' : '',
-      'END:VCARD'
-    ]);
-    return lines.filter(Boolean).join('\r\n');
-  }
+  return "";
+}
 
-  function row(href, icon, label, sub){
-    return '<a class="row" href="'+esc(href)+'" target="_blank" rel="noopener">' +
-      '<span class="ico '+icon+'">'+ICONS[icon]+'</span><div>'+esc(label)+
-      (sub ? '<span class="sub">'+esc(sub)+'</span>' : '') + '</div></a>';
-  }
+/* Display both phone numbers */
 
-  function flagSvg(country){
-    if (country === 'France' || country === 'FR' || country === 'fr') {
-      return '<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="10" height="20" fill="#0055A4"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#EF4135"/></svg>';
-    }
-    if (country === 'Tunisie' || country === 'Tunisia' || country === 'TN' || country === 'tn') {
-      return '<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="30" height="20" fill="#E70013"/><circle cx="15" cy="10" r="6.6" fill="#fff"/><circle cx="16.7" cy="10" r="4.6" fill="#E70013"/><path d="M17.9 6.6l.9 2.5 2.6.1-2 1.6.7 2.5-2.2-1.4-2.1 1.5.7-2.5-2-1.6 2.6-.1z" fill="#fff"/></svg>';
-    }
-    return '';
-  }
+function renderPhones(phones) {
 
-  function phoneBlock(phones){
-    if (!phones.length) return '';
-    if (phones.length === 1) {
-      var only = phones[0];
-      return '<a class="row" href="tel:'+esc(only.number)+'">' +
-        '<span class="ico phone">'+ICONS.phone+'</span>' +
-        '<span class="country-flag" role="img" aria-label="'+esc(only.country || 'Téléphone')+'">'+flagSvg(only.country)+'</span>' +
-        '<div class="phone-details">'+esc(only.country || 'Téléphone')+
-        '<span class="sub">'+esc(only.number)+'</span></div></a>';
-    }
-    var options = phones.map(function(ph, i){
-      return '<button type="button" class="phone-country-option" data-phone-index="'+i+'" aria-pressed="'+(i === 0 ? 'true' : 'false')+'">' +
-        '<span class="country-flag" aria-hidden="true">'+flagSvg(ph.country)+'</span>' +
-        '<span>'+esc(ph.country || 'Téléphone')+'</span></button>';
-    }).join('');
-    return '<div class="row phone-row">' +
-      '<span class="ico phone">'+ICONS.phone+'</span>' +
-      '<div class="phone-selector"><label>Téléphone</label>' +
-      '<div class="phone-country-picker">' +
-      '<button type="button" class="phone-country-button" id="phone-country-button" aria-haspopup="true" aria-expanded="false">' +
-      '<span class="country-flag" id="selected-country-flag">'+flagSvg(phones[0].country)+'</span>' +
-      '<span id="selected-country-name">'+esc(phones[0].country || 'Téléphone')+'</span>' +
-      '<svg class="country-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
-      '</button><div class="phone-country-menu" id="phone-country-menu" role="menu">'+options+'</div></div>' +
-      '<a class="phone-number" id="selected-phone" href="tel:'+esc(phones[0].number)+'">'+esc(phones[0].number)+'</a>' +
-      '</div></div>';
-  }
+  if (!Array.isArray(phones)) return "";
 
-  function render(p){
-    document.title = p.name + ' – ' + (p.company || 'Carte de visite');
-    var photo = p.photo
-      ? '<img class="photo" src="'+esc(p.photo)+'" alt="'+esc(p.name)+'" onerror="this.outerHTML=\'<div class=photo>'+esc(initials(p.name))+'</div>\'">'
-      : '<div class="photo">'+esc(initials(p.name))+'</div>';
-    var banner = p.cover
-      ? '<div class="banner has-cover" role="img" aria-label="'+esc(p.company||'')+'" style="background-image:url(\''+esc(p.cover)+'\')"></div>'
-      : '<div class="banner"></div>';
-    var html = banner + '<div class="head">' + photo +
-      '<h1>'+esc(p.name)+'</h1>' +
-      (p.title ? '<p class="title">'+esc(p.title)+'</p>' : '') +
-      (p.company ? '<p class="company">'+esc(p.company)+'</p>' : '') + '</div>' +
-      '<div class="actions">' +
-      phoneBlock(getPhones(p)) +
-      (p.email ? row('mailto:'+p.email, 'mail', 'Envoyer un e-mail', p.email) : '') +
-      (p.whatsapp ? row('https://wa.me/'+p.whatsapp, 'whatsapp', 'WhatsApp', '') : '') +
-      (p.website ? row(p.website, 'globe', 'Site web', p.website.replace(/^https?:\/\//,'')) : '') +
-      (p.linkedin ? row(p.linkedin, 'linkedin', 'LinkedIn', '') : '') +
-      (p.address ? row('https://maps.google.com/?q='+encodeURIComponent(p.address), 'pin', 'Adresse', p.address) : '') +
-      '</div><button class="save" id="save">'+ICONS.userplus+'Ajouter aux contacts</button>';
-    card.innerHTML = html;
-    var phoneCountryButton = document.getElementById('phone-country-button');
-    var phoneCountryMenu = document.getElementById('phone-country-menu');
-    if (phoneCountryButton && phoneCountryMenu) {
-      phoneCountryButton.addEventListener('click', function(){
-        var isOpen = phoneCountryMenu.classList.toggle('open');
-        phoneCountryButton.setAttribute('aria-expanded', String(isOpen));
-      });
-      phoneCountryMenu.querySelectorAll('.phone-country-option').forEach(function(option){
-        option.addEventListener('click', function(){
-          var selected = getPhones(p)[Number(option.getAttribute('data-phone-index'))];
-          document.getElementById('selected-country-flag').innerHTML = flagSvg(selected.country);
-          document.getElementById('selected-country-name').textContent = selected.country || 'Téléphone';
-          var phoneLink = document.getElementById('selected-phone');
-          phoneLink.textContent = selected.number;
-          phoneLink.href = 'tel:' + selected.number;
-          phoneCountryMenu.querySelectorAll('.phone-country-option').forEach(function(item){
-            item.setAttribute('aria-pressed', String(item === option));
-          });
-          phoneCountryMenu.classList.remove('open');
-          phoneCountryButton.setAttribute('aria-expanded', 'false');
-        });
-      });
-      document.addEventListener('click', function(event){
-        if (!phoneCountryButton.contains(event.target) && !phoneCountryMenu.contains(event.target)) {
-          phoneCountryMenu.classList.remove('open');
-          phoneCountryButton.setAttribute('aria-expanded', 'false');
-        }
-      });
-    }
-    document.getElementById('save').addEventListener('click', function(){
-      var blob = new Blob([vcard(p)], {type:'text/vcard;charset=utf-8'});
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = p.name.replace(/\s+/g,'_') + '.vcf';
-      document.body.appendChild(a); a.click(); a.remove();
-    });
-  }
+  return `
+    <div class="phone-list">
+      ${phones.map(phone => `
+        <a class="phone-row"
+           href="tel:${escapeHTML(phone.number)}">
+          ${getFlag(phone.country)}
+          <span>${escapeHTML(phone.number)}</span>
+        </a>
+      `).join("")}
+    </div>
+  `;
+}
 
-  function fail(msg){ card.innerHTML = '<div class="state">'+msg+'</div>'; }
+/* Contact links */
 
-  if(!id){ fail('Aucune carte sélectionnée. Ajoutez <b>?id=nom</b> à l’adresse.'); return; }
-  fetch('cards.json', {cache:'no-store'})
-    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(data){
-      if(data[id]) render(data[id]); else fail('Carte introuvable : « '+esc(id)+' ».');
+function renderRow(url, icon, label, subtitle = "") {
+
+  return `
+    <a class="row"
+       href="${escapeHTML(url)}"
+       target="_blank"
+       rel="noopener noreferrer">
+
+      <span class="ico ${icon}">
+        ${icon === "mail" ? "✉" :
+          icon === "whatsapp" ? "◉" :
+          icon === "linkedin" ? "in" :
+          icon === "pin" ? "⌖" : "↗"}
+      </span>
+
+      <div>
+        ${escapeHTML(label)}
+        ${subtitle ? `<span class="sub">${escapeHTML(subtitle)}</span>` : ""}
+      </div>
+
+    </a>
+  `;
+}
+
+/* Generate vCard */
+
+function generateVCard(profile) {
+
+  const parts = profile.name.trim().split(/\s+/);
+  const last = parts.pop();
+  const first = parts.join(" ");
+
+  const lines = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `N:${last};${first};;;`,
+    `FN:${profile.name}`,
+    profile.company ? `ORG:${profile.company}` : "",
+    profile.title ? `TITLE:${profile.title}` : ""
+  ];
+
+  (profile.phones || []).forEach(phone => {
+    lines.push(`TEL;TYPE=CELL:${phone.number}`);
+  });
+
+  if (profile.email) lines.push(`EMAIL:${profile.email}`);
+  if (profile.website) lines.push(`URL:${profile.website}`);
+
+  lines.push("END:VCARD");
+
+  return lines.filter(Boolean).join("\r\n");
+}
+
+/* Render profile */
+
+function renderProfile(profile) {
+
+  document.title = profile.name + " - Digital Card";
+
+  const initials = profile.name
+    .split(/\s+/)
+    .map(word => word[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  const photo = profile.photo
+    ? `<img class="photo"
+            src="${escapeHTML(profile.photo)}"
+            alt="${escapeHTML(profile.name)}"
+            onerror="this.outerHTML='<div class=photo>${initials}</div>'">`
+    : `<div class="photo">${initials}</div>`;
+
+  const banner = profile.cover
+    ? `<div class="banner has-cover"
+            style="background-image:url('${escapeHTML(profile.cover)}')"></div>`
+    : `<div class="banner"></div>`;
+
+  card.innerHTML = `
+
+    ${banner}
+
+    <div class="head">
+      ${photo}
+
+      <h1>${escapeHTML(profile.name)}</h1>
+
+      ${profile.title
+        ? `<p class="title">${escapeHTML(profile.title)}</p>`
+        : ""}
+
+      ${profile.company
+        ? `<p class="company">${escapeHTML(profile.company)}</p>`
+        : ""}
+    </div>
+
+    <div class="actions">
+
+      ${renderPhones(profile.phones)}
+
+      ${profile.email
+        ? renderRow("mailto:" + profile.email,
+                   "mail", "Email", profile.email)
+        : ""}
+
+      ${profile.whatsapp
+        ? renderRow("https://wa.me/" +
+                    profile.whatsapp.replace(/\D/g, ""),
+                    "whatsapp", "WhatsApp")
+        : ""}
+
+      ${profile.website
+        ? renderRow(profile.website,
+                    "globe", "Website")
+        : ""}
+
+      ${profile.linkedin
+        ? renderRow(profile.linkedin,
+                    "linkedin", "LinkedIn")
+        : ""}
+
+      ${profile.address
+        ? renderRow(
+            "https://maps.google.com/?q=" +
+            encodeURIComponent(profile.address),
+            "pin", "Address", profile.address)
+        : ""}
+
+    </div>
+
+    <button class="save" id="save">
+      + Add to Contacts
+    </button>
+  `;
+
+  document.getElementById("save").addEventListener("click", () => {
+
+    const blob = new Blob(
+      [generateVCard(profile)],
+      { type: "text/vcard;charset=utf-8" }
+    );
+
+    const link = document.createElement("a");
+
+    link.href = URL.createObjectURL(blob);
+    link.download = profile.name.replace(/\s+/g, "_") + ".vcf";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(link.href);
+  });
+}
+
+/* Load cards.json */
+
+if (!id) {
+
+  card.innerHTML = "<div style='padding:40px;text-align:center'>No profile selected.</div>";
+
+} else {
+
+  fetch("cards.json", { cache: "no-store" })
+    .then(response => {
+      if (!response.ok) throw new Error("Unable to load cards.json");
+      return response.json();
     })
-    .catch(function(){ fail('Impossible de charger les cartes.'); });
-})();
+    .then(data => {
+
+      if (data[id]) {
+        renderProfile(data[id]);
+      } else {
+        card.innerHTML = "<div style='padding:40px;text-align:center'>Profile not found.</div>";
+      }
+
+    })
+    .catch(error => {
+
+      console.error(error);
+
+      card.innerHTML = `
+        <div style="padding:40px;text-align:center">
+          Unable to load your business card.
+        </div>
+      `;
+
+    });
+
+}
+
 </script>
+
 </body>
 </html>
