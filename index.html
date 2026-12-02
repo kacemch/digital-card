@@ -63,7 +63,12 @@
   .ico.linkedin{ background:#0a66c2; }
   .ico.pin{ background:#f4511e; }
   .phone-flag{ font-size:21px; line-height:1; flex:0 0 auto; }
-  .phone-details{ min-width:0; }
+  .phone-details{ min-width:0; flex:1; }
+  .phone-selector{ min-width:0; flex:1; display:flex; flex-direction:column; gap:3px; }
+  .phone-selector label{ color:var(--muted); font-size:12px; font-weight:600; }
+  .phone-selector select{ width:100%; max-width:100%; border:0; outline:0; background:transparent; color:var(--ink); font:700 14px 'Manrope',system-ui,sans-serif; padding:2px 22px 2px 0; cursor:pointer; }
+  .phone-number{ color:var(--ink); font-size:14px; font-weight:600; text-decoration:none; overflow-wrap:anywhere; }
+  .phone-number:hover{ color:var(--accent); }
   .save{
     margin:8px 24px 28px; padding:15px; width:calc(100% - 48px); border:0; cursor:pointer;
     border-radius:12px; background:var(--btn); color:var(--btn-ink);
@@ -133,15 +138,25 @@
       (sub ? '<span class="sub">'+esc(sub)+'</span>' : '') + '</div></a>';
   }
 
-  function phoneRow(phone){
-    var number = String(phone.number || '');
-    var label = phone.country || 'Téléphone';
-    var flag = phone.flag || '';
-    return '<a class="row" href="tel:'+esc(number)+'">' +
+  function phoneBlock(phones){
+    if (!phones.length) return '';
+    if (phones.length === 1) {
+      var only = phones[0];
+      return '<a class="row" href="tel:'+esc(only.number)+'">' +
+        '<span class="ico phone">'+ICONS.phone+'</span>' +
+        '<span class="phone-flag" role="img" aria-label="'+esc(only.country || 'Téléphone')+'">'+esc(only.flag || '')+'</span>' +
+        '<div class="phone-details">'+esc(only.country || 'Téléphone')+
+        '<span class="sub">'+esc(only.number)+'</span></div></a>';
+    }
+    var options = phones.map(function(ph, i){
+      return '<option value="'+i+'">'+esc(ph.flag || '')+' '+esc(ph.country || 'Téléphone')+'</option>';
+    }).join('');
+    return '<div class="row phone-row">' +
       '<span class="ico phone">'+ICONS.phone+'</span>' +
-      '<span class="phone-flag" role="img" aria-label="'+esc(label)+'">'+esc(flag)+'</span>' +
-      '<div class="phone-details">'+esc(label)+
-      '<span class="sub">'+esc(number)+'</span></div></a>';
+      '<div class="phone-selector"><label for="phone-country">Téléphone</label>' +
+      '<select id="phone-country" aria-label="Choisir le pays du numéro">'+options+'</select>' +
+      '<a class="phone-number" id="selected-phone" href="tel:'+esc(phones[0].number)+'">'+esc(phones[0].number)+'</a>' +
+      '</div></div>';
   }
 
   function render(p){
@@ -157,7 +172,7 @@
       (p.title ? '<p class="title">'+esc(p.title)+'</p>' : '') +
       (p.company ? '<p class="company">'+esc(p.company)+'</p>' : '') + '</div>' +
       '<div class="actions">' +
-      getPhones(p).map(phoneRow).join('') +
+      phoneBlock(getPhones(p)) +
       (p.email ? row('mailto:'+p.email, 'mail', 'Envoyer un e-mail', p.email) : '') +
       (p.whatsapp ? row('https://wa.me/'+p.whatsapp, 'whatsapp', 'WhatsApp', '') : '') +
       (p.website ? row(p.website, 'globe', 'Site web', p.website.replace(/^https?:\/\//,'')) : '') +
@@ -165,6 +180,15 @@
       (p.address ? row('https://maps.google.com/?q='+encodeURIComponent(p.address), 'pin', 'Adresse', p.address) : '') +
       '</div><button class="save" id="save">'+ICONS.userplus+'Ajouter aux contacts</button>';
     card.innerHTML = html;
+    var phoneSelect = document.getElementById('phone-country');
+    if (phoneSelect) {
+      phoneSelect.addEventListener('change', function(){
+        var selected = getPhones(p)[Number(phoneSelect.value)];
+        var phoneLink = document.getElementById('selected-phone');
+        phoneLink.textContent = selected.number;
+        phoneLink.href = 'tel:' + selected.number;
+      });
+    }
     document.getElementById('save').addEventListener('click', function(){
       var blob = new Blob([vcard(p)], {type:'text/vcard;charset=utf-8'});
       var a = document.createElement('a');
