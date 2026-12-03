@@ -25,11 +25,14 @@
       },
       {
         "country": "FR",
-        "number": "07 59 37 05 27"
+        "number": "06 00 00 00 00"
       }
     ],
     "email": "kacemchammali@gmail.com",
-    "whatsapp": "21697404908",
+    "whatsapp": [
+      "TN",
+      "FR"
+    ],
     "website": "https://github.com/kacemch",
     "linkedin": "https://www.linkedin.com/in/kacemchammali/",
     "address": "Beyond business & coworking, Tunisie"

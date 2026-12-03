@@ -123,17 +123,36 @@
     if (Array.isArray(p.phones) && p.phones.length) return p.phones.map(telOf);
     return p.phone ? [p.phone] : [];
   }
+  function numberBlock(list, icon, label, hrefOf){
+    var links = list.map(function(ph){
+      var flag = FLAGS[ph.country] || '<span class="num">'+esc(ph.code || CODES[ph.country] || '')+' </span>';
+      var aria = label + (NAMES[ph.country] ? ' ('+NAMES[ph.country]+')' : '') + ' ' + telOf(ph);
+      return '<a class="numlink" href="'+esc(hrefOf(ph))+'" aria-label="'+esc(aria)+'">'+flag+'<span class="num">'+esc(ph.number)+'</span></a>';
+    }).join('');
+    return '<div class="row multi"><span class="ico '+icon+'">'+ICONS[icon]+'</span>' +
+      '<div class="numbers"><span class="lbl">'+esc(label)+'</span>'+links+'</div></div>';
+  }
   function phoneRows(p){
     if (Array.isArray(p.phones) && p.phones.length) {
-      var links = p.phones.map(function(ph){
-        var flag = FLAGS[ph.country] || '<span class="num">'+esc(ph.code || CODES[ph.country] || '')+' </span>';
-        var label = 'Appeler' + (NAMES[ph.country] ? ' ('+NAMES[ph.country]+')' : '') + ' ' + telOf(ph);
-        return '<a class="numlink" href="tel:'+esc(telOf(ph))+'" aria-label="'+esc(label)+'">'+flag+'<span class="num">'+esc(ph.number)+'</span></a>';
-      }).join('');
-      return '<div class="row multi"><span class="ico phone">'+ICONS.phone+'</span>' +
-        '<div class="numbers"><span class="lbl">Appeler</span>'+links+'</div></div>';
+      return numberBlock(p.phones, 'phone', 'Appeler', function(ph){ return 'tel:'+telOf(ph); });
     }
     return p.phone ? row('tel:'+p.phone, 'phone', 'Appeler', p.phone) : '';
+  }
+  /* "whatsapp": ["TN","FR"] picks numbers from "phones"; objects {country, number} also work */
+  function whatsappRows(p){
+    if (Array.isArray(p.whatsapp)) {
+      var list = p.whatsapp.map(function(it){
+        if (typeof it === 'string') {
+          return (p.phones || []).filter(function(ph){ return ph.country === it; })[0];
+        }
+        return it;
+      }).filter(Boolean);
+      if (list.length) {
+        return numberBlock(list, 'whatsapp', 'WhatsApp', function(ph){ return 'https://wa.me/'+telOf(ph).replace(/\D/g,''); });
+      }
+      return '';
+    }
+    return p.whatsapp ? row('https://wa.me/'+p.whatsapp, 'whatsapp', 'WhatsApp', '', 'wa') : '';
   }
 
   function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){
@@ -181,7 +200,7 @@
       '<div class="actions">' +
       phoneRows(p) +
       (p.email ? row('mailto:'+p.email, 'mail', 'Envoyer un e-mail', p.email) : '') +
-      (p.whatsapp ? row('https://wa.me/'+p.whatsapp, 'whatsapp', 'WhatsApp', '', 'wa') : '') +
+      whatsappRows(p) +
       (p.website ? row(p.website, 'globe', 'Site web', p.website.replace(/^https?:\/\//,'')) : '') +
       (p.linkedin ? row(p.linkedin, 'linkedin', 'LinkedIn', '') : '') +
       (p.address ? row('https://maps.google.com/?q='+encodeURIComponent(p.address), 'pin', 'Adresse', p.address) : '') +
