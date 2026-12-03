@@ -52,6 +52,16 @@
   .row:hover,.row:focus-visible{ border-color:var(--accent); outline:none; }
   .flag{ width:22px; height:15px; border-radius:2px; vertical-align:-2px; margin-right:8px; box-shadow:0 0 0 1px rgba(0,0,0,.18); }
   .row .num{ letter-spacing:.02em; }
+  .row.multi:hover{ border-color:var(--line); }
+  .numbers{ flex:1; min-width:0; }
+  .numbers .lbl{ display:block; }
+  .numlink{
+    display:flex; align-items:center; min-height:34px; margin-top:2px;
+    color:var(--muted); font-size:14px; font-weight:600; text-decoration:none;
+    border-top:1px solid var(--line);
+  }
+  .numlink:first-of-type{ margin-top:6px; }
+  .numlink:hover,.numlink:focus-visible{ color:var(--accent); outline:none; }
   .ico{
     flex:0 0 42px; width:42px; height:42px; border-radius:50%;
     background:#231f20; color:#ffffff;
@@ -115,13 +125,13 @@
   }
   function phoneRows(p){
     if (Array.isArray(p.phones) && p.phones.length) {
-      return p.phones.map(function(ph){
+      var links = p.phones.map(function(ph){
         var flag = FLAGS[ph.country] || '<span class="num">'+esc(ph.code || CODES[ph.country] || '')+' </span>';
-        var label = 'Appeler' + (NAMES[ph.country] ? ' ('+NAMES[ph.country]+')' : '');
-        return '<a class="row" href="tel:'+esc(telOf(ph))+'" aria-label="'+esc(label+' '+telOf(ph))+'">' +
-          '<span class="ico phone">'+ICONS.phone+'</span><div>Appeler' +
-          '<span class="sub">'+flag+'<span class="num">'+esc(ph.number)+'</span></span></div></a>';
+        var label = 'Appeler' + (NAMES[ph.country] ? ' ('+NAMES[ph.country]+')' : '') + ' ' + telOf(ph);
+        return '<a class="numlink" href="tel:'+esc(telOf(ph))+'" aria-label="'+esc(label)+'">'+flag+'<span class="num">'+esc(ph.number)+'</span></a>';
       }).join('');
+      return '<div class="row multi"><span class="ico phone">'+ICONS.phone+'</span>' +
+        '<div class="numbers"><span class="lbl">Appeler</span>'+links+'</div></div>';
     }
     return p.phone ? row('tel:'+p.phone, 'phone', 'Appeler', p.phone) : '';
   }
