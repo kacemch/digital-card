@@ -18,7 +18,16 @@
     "company": "Expert Line Technology & Consulting",
     "photo": "kch.png",
     "cover": "exlntc.png",
-    "phone": "+21697404908",
+    "phones": [
+      {
+        "country": "TN",
+        "number": "97 404 908"
+      },
+      {
+        "country": "FR",
+        "number": "06 00 00 00 00"
+      }
+    ],
     "email": "kacemchammali@gmail.com",
     "whatsapp": "21697404908",
     "website": "https://github.com/kacemch",
