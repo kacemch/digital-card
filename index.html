@@ -152,7 +152,7 @@
       'FN:' + p.name,
       p.company ? 'ORG:' + p.company : '',
       p.title ? 'TITLE:' + p.title : '',
-      allTels(p).map(function(t){ return 'TEL;TYPE=CELL:' + t; }).join('\r\n'),
+      allTels(p).map(function(t, i){ return 'TEL;TYPE=CELL,VOICE' + (i === 0 ? ',PREF' : '') + ':' + t; }).join('\r\n'),
       p.email ? 'EMAIL:' + p.email : '',
       p.website ? 'URL:' + p.website : '',
       p.address ? 'ADR;TYPE=WORK:;;' + p.address + ';;;;' : '',
